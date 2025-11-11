@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pediatric Anesthesia Risk Calculator</title>
+<style>
+  body {
+    font-family: "Prompt", sans-serif;
+    background-color: #f9fbfd;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0px 3px 15px rgba(0,0,0,0.1);
+  }
+  h2 { text-align: center; color: #2a4d69; }
+  label { display: block; margin-top: 12px; font-weight: bold; }
+  input[type="number"], select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-top: 4px;
+  }
+  button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    background-color: #0078d4;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button:hover { background-color: #005a9e; }
+  .result-box {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .high { background-color: #ffcccc; color: #b30000; }
+  .low { background-color: #ccffcc; color: #006600; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🩺 Pediatric Anesthesia Risk Calculator</h2>
+
+  <label>BMI:</label>
+  <input type="number" id="bmi" step="0.1" placeholder="เช่น 25" required>
+
+  <label>Age (ปี):</label>
+  <input type="number" id="age" placeholder="เช่น 50" required>
+
+  <label>เพศ:</label>
+  <select id="male">
+    <option value="0">หญิง</option>
+    <option value="1">ชาย</option>
+  </select>
+
+  <label>ระยะเวลา Fasting (ชั่วโมง):</label>
+  <input type="number" id="fasting" placeholder="เช่น 8" required>
+
+  <label>ประเภทการผ่าตัด:</label>
+  <select id="surgery">
+    <option value="eye">Eye</option>
+    <option value="ent">ENT</option>
+    <option value="minor">Minor</option>
+    <option value="major">Major</option>
+    <option value="maxilo">Maxillofacial</option>
+    <option value="ortho">Orthopedic</option>
+  </select>
+
+  <button type="button" onclick="calculateRisk()">คำนวณความเสี่ยง</button>
+
+  <div id="result" class="result-box" style="display:none;"></div>
+</div>
+
+<script>
+function calculateRisk() {
+  const bmi = parseFloat(document.getElementById("bmi").value) || 0;
+  const age = parseFloat(document.getElementById("age").value) || 0;
+  const male = parseInt(document.getElementById("male").value) || 0;
+  const fasting = parseFloat(document.getElementById("fasting").value) || 0;
+  const surgery = document.getElementById("surgery").value;
+
+  // กำหนดตัวแปร surgery type
+  let eye=0, ent=0, minor=0, major=0, maxilo=0, ortho=0;
+  if (surgery === "eye") eye=1;
+  if (surgery === "ent") ent=1;
+  if (surgery === "minor") minor=1;
+  if (surgery === "major") major=1;
+  if (surgery === "maxilo") maxilo=1;
+  if (surgery === "ortho") ortho=1;
+
+  // สมการ logit
+  const logit =
+    -4.69703 +
+    bmi * 0.1146302 +
+    eye * 0.0 +
+    ent * 0.3486397 +
+    minor * -0.3831265 +
+    major * 2.447355 +
+    maxilo * 0.5606627 +
+    ortho * 0.7984397 +
+    age * -0.1074483 +
+    male * 0.6195064 +
+    fasting * 0.1153153;
+
+  // คำนวณ probability
+  const probability = Math.exp(logit) / (1 + Math.exp(logit));
+
+  // กำหนดเกณฑ์ High risk
+  const riskFlag = logit > -1.27 ? "High risk" : "Low risk";
+
+  // แสดงผล
+  const resultBox = document.getElementById("result");
+  resultBox.style.display = "block";
+  resultBox.innerHTML = `
+    <strong>ผลการประเมิน:</strong> ${riskFlag === "High risk" ? "⚠️ <b>High Risk</b>" : "✅ <b>Low Risk</b>"}<br><br>
+    <b>Logit:</b> ${logit.toFixed(3)}<br>
+    <b>Probability:</b> ${(probability * 100).toFixed(2)}%
+  `;
+  resultBox.className = riskFlag === "High risk" ? "result-box high" : "result-box low";
+}
+</script>
+
+</body>
+	</html>
